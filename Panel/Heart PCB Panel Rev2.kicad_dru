@@ -1,0 +1,4002 @@
+(version 1)
+
+(rule "Board_0-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_0-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_0-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_0-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_0-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_0-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_0-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_0-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_0-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_0-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_0-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_0-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_0-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_0-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_0-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_0-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_0-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_0-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_0-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_0-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_0-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_0-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_0-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_0-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_0-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_0-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_0-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_0-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_0-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_0-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_0-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_0-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_0-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_0-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_0-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_0-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_0-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_0-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_0-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_0-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_0-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_0-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_0-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_0-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_1-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_1-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_1-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_1-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_1-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_1-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_1-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_1-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_1-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_1-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_1-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_1-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_1-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_1-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_1-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_1-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_1-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_1-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_1-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_1-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_1-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_1-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_1-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_1-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_1-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_1-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_1-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_1-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_1-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_1-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_1-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_1-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_1-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_1-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_1-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_1-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_1-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_1-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_1-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_1-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_1-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_1-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_1-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_1-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_2-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_2-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_2-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_2-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_2-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_2-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_2-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_2-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_2-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_2-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_2-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_2-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_2-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_2-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_2-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_2-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_2-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_2-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_2-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_2-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_2-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_2-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_2-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_2-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_2-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_2-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_2-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_2-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_2-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_2-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_2-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_2-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_2-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_2-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_2-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_2-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_2-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_2-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_2-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_2-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_2-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_2-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_2-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_2-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_3-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_3-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_3-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_3-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_3-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_3-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_3-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_3-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_3-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_3-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_3-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_3-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_3-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_3-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_3-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_3-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_3-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_3-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_3-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_3-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_3-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_3-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_3-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_3-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_3-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_3-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_3-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_3-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_3-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_3-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_3-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_3-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_3-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_3-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_3-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_3-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_3-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_3-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_3-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_3-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_3-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_3-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_3-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_3-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_4-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_4-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_4-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_4-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_4-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_4-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_4-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_4-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_4-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_4-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_4-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_4-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_4-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_4-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_4-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_4-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_4-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_4-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_4-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_4-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_4-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_4-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_4-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_4-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_4-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_4-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_4-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_4-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_4-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_4-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_4-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_4-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_4-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_4-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_4-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_4-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_4-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_4-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_4-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_4-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_4-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_4-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_4-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_4-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_5-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_5-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_5-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_5-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_5-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_5-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_5-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_5-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_5-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_5-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_5-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_5-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_5-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_5-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_5-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_5-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_5-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_5-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_5-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_5-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_5-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_5-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_5-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_5-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_5-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_5-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_5-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_5-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_5-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_5-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_5-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_5-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_5-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_5-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_5-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_5-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_5-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_5-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_5-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_5-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_5-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_5-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_5-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_5-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_6-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_6-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_6-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_6-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_6-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_6-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_6-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_6-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_6-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_6-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_6-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_6-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_6-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_6-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_6-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_6-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_6-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_6-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_6-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_6-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_6-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_6-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_6-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_6-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_6-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_6-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_6-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_6-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_6-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_6-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_6-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_6-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_6-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_6-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_6-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_6-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_6-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_6-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_6-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_6-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_6-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_6-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_6-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_6-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_7-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_7-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_7-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_7-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_7-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_7-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_7-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_7-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_7-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_7-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_7-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_7-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_7-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_7-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_7-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_7-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_7-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_7-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_7-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_7-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_7-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_7-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_7-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_7-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_7-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_7-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_7-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_7-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_7-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_7-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_7-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_7-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_7-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_7-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_7-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_7-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_7-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_7-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_7-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_7-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_7-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_7-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_7-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_7-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_8-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_8-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_8-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_8-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_8-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_8-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_8-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_8-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_8-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_8-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_8-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_8-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_8-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_8-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_8-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_8-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_8-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_8-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_8-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_8-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_8-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_8-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_8-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_8-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_8-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_8-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_8-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_8-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_8-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_8-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_8-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_8-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_8-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_8-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_8-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_8-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_8-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_8-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_8-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_8-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_8-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_8-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_8-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_8-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_9-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_9-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_9-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_9-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_9-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_9-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_9-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_9-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_9-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_9-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_9-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_9-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_9-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_9-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_9-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_9-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_9-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_9-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_9-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_9-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_9-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_9-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_9-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_9-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_9-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_9-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_9-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_9-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_9-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_9-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_9-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_9-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_9-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_9-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_9-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_9-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_9-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_9-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_9-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_9-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_9-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_9-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_9-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_9-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_10-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_10-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_10-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_10-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_10-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_10-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_10-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_10-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_10-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_10-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_10-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_10-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_10-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_10-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_10-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_10-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_10-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_10-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_10-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_10-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_10-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_10-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_10-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_10-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_10-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_10-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_10-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_10-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_10-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_10-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_10-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_10-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_10-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_10-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_10-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_10-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_10-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_10-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_10-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_10-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_10-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_10-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_10-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_10-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_11-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_11-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_11-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_11-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_11-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_11-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_11-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_11-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_11-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_11-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_11-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_11-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_11-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_11-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_11-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_11-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_11-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_11-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_11-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_11-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_11-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_11-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_11-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_11-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_11-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_11-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_11-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_11-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_11-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_11-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_11-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_11-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_11-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_11-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_11-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_11-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_11-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_11-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_11-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_11-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_11-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_11-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_11-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_11-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_12-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_12-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_12-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_12-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_12-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_12-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_12-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_12-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_12-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_12-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_12-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_12-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_12-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_12-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_12-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_12-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_12-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_12-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_12-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_12-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_12-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_12-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_12-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_12-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_12-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_12-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_12-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_12-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_12-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_12-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_12-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_12-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_12-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_12-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_12-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_12-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_12-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_12-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_12-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_12-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_12-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_12-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_12-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_12-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_13-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_13-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_13-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_13-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_13-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_13-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_13-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_13-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_13-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_13-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_13-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_13-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_13-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_13-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_13-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_13-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_13-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_13-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_13-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_13-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_13-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_13-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_13-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_13-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_13-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_13-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_13-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_13-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_13-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_13-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_13-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_13-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_13-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_13-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_13-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_13-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_13-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_13-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_13-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_13-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_13-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_13-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_13-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_13-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_14-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_14-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_14-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_14-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_14-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_14-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_14-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_14-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_14-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_14-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_14-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_14-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_14-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_14-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_14-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_14-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_14-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_14-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_14-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_14-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_14-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_14-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_14-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_14-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_14-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_14-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_14-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_14-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_14-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_14-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_14-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_14-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_14-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_14-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_14-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_14-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_14-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_14-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_14-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_14-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_14-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_14-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_14-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_14-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)
+(rule "Board_15-JLCPCB: Drill Hole Size"
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_15-JLCPCB: Via Hole Size"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.15mm))
+)
+
+(rule "Board_15-JLCPCB: Via Annular Ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.05mm))
+)
+
+# Comment out if extra cost is OK.
+(rule "Board_15-JLCPCB: Via diameter < 0.45mm with hole < 0.3mm adds extra cost"
+	(condition "(A.Type == 'Via') && (A.Hole < 0.3mm)")
+	(constraint via_diameter (min 0.45mm))
+)
+
+(rule "Board_15-JLCPCB: PTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
+)
+
+(rule "Board_15-JLCPCB: NPTH Hole Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_15-JLCPCB: Castellated Hole Size"
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.5mm))
+)
+
+(rule "Board_15-JLCPCB: PTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint annular_width (min 0.18mm))
+)
+
+(rule "Board_15-JLCPCB: NPTH Annular Ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated()")
+	(constraint annular_width (min 0.45mm))
+)
+
+# An expensive 4-Wire Kelvin Test is auto-added for holes < 0.3mm with diameter <= 0.4mm.
+(rule "Board_15-JLCPCB: Avoid 4-Wire Kelvin Test"
+	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
+	(constraint annular_width (min 0.125mm))
+)
+
+
+# --- Pad Size ---
+
+# JLCPCB's hard lower limit for an SMD pad. Their recommended
+# minimum is larger; this only catches pads the fab cannot make.
+(rule "Board_15-JLCPCB: SMD Pad Size"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && (A.Size_X < 0.125mm || A.Size_Y < 0.125mm)")
+	(constraint assertion "A.Size_X >= 0.125mm && A.Size_Y >= 0.125mm")
+)
+
+
+# --- VIA Support Rules ---
+
+(rule "Board_15-JLCPCB: Only Throughhole VIAs are supported"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
+)
+
+
+# --- Slot Width ---
+
+(rule "Board_15-JLCPCB: Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && A.isPlated()")
+	(constraint hole_size (min 0.5mm))
+)
+
+# JLCPCB: "The length of the slot should be at least 2 times of the width."
+(rule "Board_15-JLCPCB: Plated Slot Length-to-width Ratio"
+	(condition "(A.Type == 'Pad')")
+	(constraint assertion "(A.Hole_Size_X == A.Hole_Size_Y) || (A.Hole_Size_X >= (2 * A.Hole_Size_Y)) || (A.Hole_Size_Y >= (2 * A.Hole_Size_X))")
+)
+
+(rule "Board_15-JLCPCB: Non-Plated Slot Width"
+	(condition "A.Type == 'Pad' && (A.Hole_Size_X != A.Hole_Size_Y) && !A.isPlated()")
+	(constraint hole_size (min 1.0mm))
+)
+
+
+# --- Minimum Clearance ---
+
+(rule "Board_15-JLCPCB: Via Hole to Via Hole Clearance (Different Nets)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Board_15-JLCPCB: Pad Hole to Pad Hole Clearance (Pad with Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type == 'Through-hole' || B.Pad_Type == 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# NOTE: KiCad applies the LAST matching rule, so the general "implied" rules below
+# must come before the specific ones they would otherwise override.
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_15-JLCPCB: Via/Pad to Via/Pad Clearance (Different Nets)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")
+	(constraint clearance (min 0.127mm))
+)
+
+# NOTE: This is not stated specifically, but is implied by other rules.
+(rule "Board_15-JLCPCB: Via/Pad Hole to Via/Pad Hole Clearance (Same Net)"
+	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net == B.Net")
+	(constraint hole_to_hole (min 0.254mm))
+)
+
+# NOTE: Inferred from the pad-to-pad hole figure; not documented by the fab.
+# A via and a plated pad on different nets are covered by neither the
+# via-to-via nor the pad-to-pad hole spacing rule; the pair involves a pad
+# hole, so the pad figure applies.
+(rule "Board_15-JLCPCB: Via Hole to Pad Hole Clearance (Different Nets, inferred)"
+	(condition "((A.Type == 'Via' && B.Type == 'Pad') || (A.Type == 'Pad' && B.Type == 'Via')) && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Specific rule: must sit after the general clearance rule above to take effect.
+(rule "Board_15-JLCPCB: Pad to Pad Clearance (Pad without Hole, Different Nets)"
+	(condition "A.Type == 'Pad' && (A.Pad_Type != 'Through-hole' && A.Pad_Type != 'NPTH, mechanical') && B.Type == 'Pad' && (B.Pad_Type != 'Through-hole' && B.Pad_Type != 'NPTH, mechanical') && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "Board_15-JLCPCB: Via to Trace"
+	(condition "A.Type == 'Via' && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_15-JLCPCB: PTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "Board_15-JLCPCB: NPTH to Trace"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type == 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_15-JLCPCB: NPTH to Copper (non-Track)"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() && B.Type != 'Track'")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Board_15-JLCPCB: Pad to Trace"
+	(condition "A.Type == 'Pad' && (A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.2mm))
+)
+
+# BGA fan-out clearance. Assign BGA fan-out nets to a 'BGA' net class.
+(rule "Board_15-JLCPCB: BGA to Trace"
+	(condition "A.NetClass == 'Board_15-BGA' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.1mm))
+)
+
+
+# --- Minimum Trace Width and Spacing ---
+
+(rule "Board_15-JLCPCB: Trace Width"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.1mm))
+)
+
+(rule "Board_15-JLCPCB: Trace Spacing"
+	(condition "A.Type == 'Track' && B.Type == 'Track'")
+	(constraint clearance (min 0.1mm))
+)
+
+# As of KiCad 9.0.8, this incorrectly flags any kind of connection
+# between tracks (even if the track continues straight on and is just
+# split into two parts with "Break Track").
+# (rule "JLCPCB: Same-net Trace Spacing"
+# 	(condition "A.Type == 'Track' && B.Type == 'Track'")
+# 	(constraint physical_clearance (min 0.25mm))
+# )
+
+
+# --- Impedance-Controlled Net Classes ---
+#
+# WARNING: trace width/gap for a target impedance depend on YOUR stackup
+# (dielectric height, Dk, copper weight). The values below are typical
+# starting points for JLCPCB's default stackup — verify against
+# JLCPCB's impedance calculator for your actual order. Constraints use
+# (opt ...) so they guide the router without raising nuisance DRC errors;
+# tighten to (min/max) once tuned. Assign nets to these classes in
+# Board Setup > Net Classes.
+
+(rule "Board_15-JLCPCB: 50R Single-Ended"
+	(condition "A.NetClass == 'Board_15-50R'")
+	(constraint track_width (opt 0.2mm))
+)
+
+(rule "Board_15-JLCPCB: 60R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_15-60R_Diff'")
+	(constraint track_width (opt 0.3mm))
+	(constraint diff_pair_gap (opt 0.15mm))
+)
+
+(rule "Board_15-JLCPCB: 90R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_15-90R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.13mm))
+)
+
+(rule "Board_15-JLCPCB: 100R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_15-100R_Diff'")
+	(constraint track_width (opt 0.2mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+(rule "Board_15-JLCPCB: 120R_Diff Differential Pair"
+	(condition "A.NetClass == 'Board_15-120R_Diff'")
+	(constraint track_width (opt 0.15mm))
+	(constraint diff_pair_gap (opt 0.2mm))
+)
+
+
+# --- Legend ---
+
+(rule "Board_15-JLCPCB: Minimum Line Width"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_thickness (min 0.15mm))
+)
+
+(rule "Board_15-JLCPCB: Minimum Text Height"
+	(layer "?.SilkS")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 1mm))
+)
+
+(rule "Board_15-JLCPCB: Pad to Silkscreen"
+	(condition "A.Type == 'Pad' && ((A.existsOnLayer('F.Mask') && B.Layer == 'F.SilkS') || (A.existsOnLayer('B.Mask') && B.Layer == 'B.SilkS'))")
+	(constraint silk_clearance (min 0.15mm))
+)
+
+
+# --- Board Outlines ---
+
+(rule "Board_15-JLCPCB: Trace to Board Edge"
+	(condition "A.Type == 'Track'")
+	(constraint edge_clearance (min 0.2mm))
+)

@@ -1,0 +1,2258 @@
+{
+  "board": {
+    "3dviewports": [],
+    "design_settings": {
+      "defaults": {
+        "apply_defaults_to_fp_barcodes": false,
+        "apply_defaults_to_fp_dimensions": false,
+        "apply_defaults_to_fp_fields": false,
+        "apply_defaults_to_fp_shapes": false,
+        "apply_defaults_to_fp_text": false,
+        "board_outline_line_width": 0.05,
+        "copper_line_width": 0.2,
+        "copper_text_italic": false,
+        "copper_text_size_h": 1.5,
+        "copper_text_size_v": 1.5,
+        "copper_text_thickness": 0.3,
+        "copper_text_upright": false,
+        "courtyard_line_width": 0.05,
+        "dimension_precision": 4,
+        "dimension_units": 3,
+        "dimensions": {
+          "arrow_length": 1270000,
+          "extension_offset": 500000,
+          "keep_text_aligned": true,
+          "suppress_zeroes": true,
+          "text_position": 0,
+          "units_format": 0
+        },
+        "fab_line_width": 0.1,
+        "fab_text_italic": false,
+        "fab_text_size_h": 1.0,
+        "fab_text_size_v": 1.0,
+        "fab_text_thickness": 0.15,
+        "fab_text_upright": false,
+        "other_line_width": 0.1,
+        "other_text_italic": false,
+        "other_text_size_h": 1.0,
+        "other_text_size_v": 1.0,
+        "other_text_thickness": 0.15,
+        "other_text_upright": false,
+        "pads": {
+          "drill": 0.8,
+          "height": 1.27,
+          "width": 2.54
+        },
+        "silk_line_width": 0.1,
+        "silk_text_italic": false,
+        "silk_text_size_h": 1.0,
+        "silk_text_size_v": 1.0,
+        "silk_text_thickness": 0.1,
+        "silk_text_upright": false,
+        "zones": {
+          "border_display_style": 2,
+          "border_hatch_pitch": 0.5,
+          "corner_radius": 0.0,
+          "corner_smoothing": 0,
+          "fill_mode": 0,
+          "hatch_gap": 1.5,
+          "hatch_orientation": 0.0,
+          "hatch_smoothing_level": 0,
+          "hatch_smoothing_value": 0.1,
+          "hatch_thickness": 1.0,
+          "min_clearance": 0.2,
+          "min_island_area": 10.0,
+          "min_thickness": 0.25,
+          "pad_connection": 1,
+          "remove_islands": 0,
+          "thermal_relief_gap": 0.5,
+          "thermal_relief_spoke_width": 0.5
+        }
+      },
+      "diff_pair_dimensions": [
+        {
+          "gap": 0.0,
+          "via_gap": 0.0,
+          "width": 0.0
+        }
+      ],
+      "drc_exclusions": [
+        [
+          "silk_over_copper|116228271|141160333|d7db1961-c79b-43f4-a9cd-7bcd8cdb07e2|34e5175a-ea54-426b-871b-3a60b21e04fc",
+          ""
+        ],
+        [
+          "silk_over_copper|116228271|193500469|c5bbd553-9c4d-4cbb-9d1c-1346cecd4a4e|c3a90260-2275-49c7-a1e4-4dd4b3c05c27",
+          ""
+        ],
+        [
+          "silk_over_copper|116228271|36480061|44dc6494-6ca7-462a-8032-cc56c787cb71|65449ef4-55e1-4dd7-b7bf-2f09a7f5b970",
+          ""
+        ],
+        [
+          "silk_over_copper|116228271|88820197|4c935b53-4966-4fb4-a422-bddbc611bab3|8b0a2f7e-7e05-4863-92f6-2983a16d4dbd",
+          ""
+        ],
+        [
+          "silk_over_copper|120201604|141160333|dc1b0ffc-6741-4c34-a553-8f591288cce1|9e11a421-e86c-46f4-bee4-f66d7d46979b",
+          ""
+        ],
+        [
+          "silk_over_copper|120201604|193500469|7329c598-8573-45e5-adc2-a2d1605e6225|4732be29-fe39-4810-a030-c74b7fcd72da",
+          ""
+        ],
+        [
+          "silk_over_copper|120201604|36480061|8988c687-9d39-4693-8649-5d475cc136a4|393ac9bd-0eb0-413e-aab0-114c43cbaaf4",
+          ""
+        ],
+        [
+          "silk_over_copper|120201604|88820197|f98a9b3a-514b-4d5a-b754-7d8bf62fd0ff|75561144-9748-49a5-806a-eab34705d1a8",
+          ""
+        ],
+        [
+          "silk_over_copper|124174938|141160333|5dee1d9d-19db-4f8e-b35e-d665f65b711b|26190e9d-8f30-4239-8639-37a69e40eef1",
+          ""
+        ],
+        [
+          "silk_over_copper|124174938|193500469|73b3dd00-d35b-4e2c-b5a5-8ab385980599|61ff2e3f-8479-45ad-a152-e838492d3b21",
+          ""
+        ],
+        [
+          "silk_over_copper|124174938|36480061|b0efec90-e604-4046-aa00-ddd155f957a5|42c2b828-8eb4-4520-be04-9aa363e8eee5",
+          ""
+        ],
+        [
+          "silk_over_copper|124174938|88820197|dd597834-1568-44b3-8154-1ad0e9268385|e5fd32bd-a180-4c3f-94d4-5e6fe3a5af0e",
+          ""
+        ],
+        [
+          "silk_over_copper|128148271|141160333|39f34348-ef75-49ea-8910-926959618e04|fffad82d-acf8-40e9-a5ed-44d538feb708",
+          ""
+        ],
+        [
+          "silk_over_copper|128148271|193500469|58919188-f7fe-4148-a341-3665c35caaef|ac969912-fe50-4d17-b767-c29248c93bbf",
+          ""
+        ],
+        [
+          "silk_over_copper|128148271|36480061|c5eec8e8-387a-4808-aa8b-41e99a85eee1|9facd771-efec-4428-8810-35a52d913966",
+          ""
+        ],
+        [
+          "silk_over_copper|128148271|88820197|46b516a0-5f48-42b6-864d-6064e71b552a|af7561cc-c79e-4527-b5c7-1bac99961af7",
+          ""
+        ],
+        [
+          "silk_over_copper|170890000|141160333|c31c5f61-85b8-4e8a-abef-4b201edbe32a|1defe84b-dad4-4697-92a8-a78c6e003623",
+          ""
+        ],
+        [
+          "silk_over_copper|170890000|193500469|08008bd9-a0f2-438d-9ff2-37b20e587b9f|01a0ac3b-ca04-49a6-8de6-571902701772",
+          ""
+        ],
+        [
+          "silk_over_copper|170890000|36480061|22111f1d-0f42-43cb-b8a0-c54c37e6b41f|ea79ffd4-fac2-4d56-8ed0-657804dc1eaf",
+          ""
+        ],
+        [
+          "silk_over_copper|170890000|88820197|05b6d5b6-70d8-4249-9d94-ab92b3908b55|d2738181-2565-416e-b57d-238bda1b30aa",
+          ""
+        ],
+        [
+          "silk_over_copper|174863333|141160333|03b371b1-f7c7-4a53-8506-de6365633126|34079b6f-c682-4b3c-94fd-8a8bc4a3a213",
+          ""
+        ],
+        [
+          "silk_over_copper|174863333|193500469|6f32c3d8-4d53-422e-9f67-f66b6ab964af|0d9c1a56-bd78-47f9-8510-62ecaf7e838e",
+          ""
+        ],
+        [
+          "silk_over_copper|174863333|36480061|35d426f6-4845-4d78-a3ed-000d158dee57|e1a02bd2-5612-481d-80a9-bc8b43d7f659",
+          ""
+        ],
+        [
+          "silk_over_copper|174863333|88820197|781177c9-184b-48c9-b020-593aabc819d5|3dc1ce6a-0585-4666-bb14-d4bf082d1691",
+          ""
+        ],
+        [
+          "silk_over_copper|178836667|141160333|9a7eb369-e3f6-450b-b48d-ac84818351c8|b3a8050e-95a0-4ae4-b01a-31c1358318a4",
+          ""
+        ],
+        [
+          "silk_over_copper|178836667|193500469|81520f0a-90da-451f-a428-89d130bced12|b830aa7b-3311-49ad-a4c2-132d2a9d18d1",
+          ""
+        ],
+        [
+          "silk_over_copper|178836667|36480061|568cd65a-172e-478b-9ebd-cf04d7126472|39245606-eacb-4d42-879d-25b96a243d50",
+          ""
+        ],
+        [
+          "silk_over_copper|178836667|88820197|4055ef87-bc98-4aa8-8884-b51c6ab5c6d0|f2f48a98-e413-414c-8152-699ad765560b",
+          ""
+        ],
+        [
+          "silk_over_copper|182810000|141160333|58894fb6-be42-484a-9dee-329d667bdae8|c61b27b8-61b7-4399-8385-3eb463fb1b25",
+          ""
+        ],
+        [
+          "silk_over_copper|182810000|193500469|e4fe1602-74ba-4085-a181-1bfa5d4bff00|db184abc-699a-435f-8590-312810ec00fb",
+          ""
+        ],
+        [
+          "silk_over_copper|182810000|36480061|ac596c2b-fb15-4d1e-9722-954cfb4d5086|19f29882-1b62-4346-8e85-9ee2d5f6bc7b",
+          ""
+        ],
+        [
+          "silk_over_copper|182810000|88820197|89afcc71-4d57-49c7-9d49-c559e4e4c765|c218e1c8-055b-4fe9-9a14-5de4091a32f4",
+          ""
+        ],
+        [
+          "silk_over_copper|225551729|141160333|5209caf1-b040-475b-a376-86155480c507|59d8c3f6-91e4-4c79-a1ba-c8cf4c4bfce1",
+          ""
+        ],
+        [
+          "silk_over_copper|225551729|193500469|57fe1e30-58cd-4f51-85de-b3594df369bb|8424ed5f-9a3e-4889-a55e-2e919869e8e4",
+          ""
+        ],
+        [
+          "silk_over_copper|225551729|36480061|7fef1d52-4282-4650-975f-110997ab42c4|c105900a-3f99-4990-8091-44acd96ff2e1",
+          ""
+        ],
+        [
+          "silk_over_copper|225551729|88820197|dbdabc06-1bf4-47fb-913f-7a601b643f23|62aaf413-caa3-49c3-a26a-e0c31646d47e",
+          ""
+        ],
+        [
+          "silk_over_copper|229525062|141160333|43e6c035-2fd9-417e-84a2-cfc39e7ecaa6|bf744f3a-b9ad-4d1c-bc96-bc023f52321a",
+          ""
+        ],
+        [
+          "silk_over_copper|229525062|193500469|f07aa83e-f438-4176-9647-01cc39abe338|688cb60c-2cdc-4336-94e8-12d1b40d5397",
+          ""
+        ],
+        [
+          "silk_over_copper|229525062|36480061|03e24374-1439-42bd-8792-310286b01599|6b3bf4c9-8f55-49ee-9072-f9dce9745cee",
+          ""
+        ],
+        [
+          "silk_over_copper|229525062|88820197|f22d9738-9082-47b5-a44e-98ba85059e09|90fbf70b-3556-4696-94db-a1231b8a1d99",
+          ""
+        ],
+        [
+          "silk_over_copper|233498396|141160333|3002d098-2bae-40c2-8993-09e77cd6018e|d2a9e7a5-d819-4c83-89df-f6f74c3cfde0",
+          ""
+        ],
+        [
+          "silk_over_copper|233498396|193500469|2966ce93-b593-4488-a78c-60ae35461cb0|d9311a45-7777-4e7c-a124-f99f566fd3ca",
+          ""
+        ],
+        [
+          "silk_over_copper|233498396|36480061|59d2ce37-be8c-4a06-92b3-a897e3f8c085|c9cd53b5-b48f-46bd-a60c-b4ca4560b9a6",
+          ""
+        ],
+        [
+          "silk_over_copper|233498396|88820197|b5da5d53-4125-4f03-83b0-5c88e1e9d5ba|8b5971f8-b12c-47f8-b397-a762dbcee124",
+          ""
+        ],
+        [
+          "silk_over_copper|237471729|141160333|87be24d1-2a47-4e26-a534-dbaf6b03a2d0|cfab815f-6315-45d7-a2ca-d6dc9fe2ab34",
+          ""
+        ],
+        [
+          "silk_over_copper|237471729|193500469|d162e973-6e48-4ecc-9733-a7c6a0e3b413|ee5e9922-9db0-4c1a-8043-bbe6bc269598",
+          ""
+        ],
+        [
+          "silk_over_copper|237471729|36480061|a7837ed0-6bb1-4315-972b-78f79640d586|63a4b1c8-8761-448c-baab-08cd5bf6e9ac",
+          ""
+        ],
+        [
+          "silk_over_copper|237471729|88820197|b891754d-cd3f-4215-b078-2bc20fb4d15f|b6542bf8-1970-4308-8bea-47f6ef078c9c",
+          ""
+        ],
+        [
+          "silk_over_copper|61566542|141160333|681bbd94-f24f-45a3-a62a-d01468997b46|64084d59-c606-4e33-8271-99595b223846",
+          ""
+        ],
+        [
+          "silk_over_copper|61566542|193500469|11e0d62f-c0e1-476a-82ae-fc85dd28f831|ea9b9a07-1398-4977-a9dd-767890eaa02b",
+          ""
+        ],
+        [
+          "silk_over_copper|61566542|36480061|810028e1-8a46-43d5-8642-f0db70726273|54e05386-1703-4ed1-bd9b-ddb32e945a7d",
+          ""
+        ],
+        [
+          "silk_over_copper|61566542|88820197|a60e35ac-603a-4f9e-9ac1-6b05e9f695b7|524580a2-152d-49c4-a512-907fc850657c",
+          ""
+        ],
+        [
+          "silk_over_copper|65539875|141160333|aef363cf-b37b-4539-a2f7-b24e16ff17a7|52cc6f4c-2413-48c2-847e-71f7a1957e05",
+          ""
+        ],
+        [
+          "silk_over_copper|65539875|193500469|b2f515d8-b30d-4971-bdbf-510b3cd72add|ba70ae8c-d602-4559-92d5-2671892c98dd",
+          ""
+        ],
+        [
+          "silk_over_copper|65539875|36480061|4b72af4d-abae-42d0-a768-12c9fdc3e170|30c1cd96-84ba-4c3d-9ad1-c573205f04a8",
+          ""
+        ],
+        [
+          "silk_over_copper|65539875|88820197|f36b0010-9a29-4f64-9e67-7b430b031085|3946caa8-6de4-473d-8622-babc0bc0f6a3",
+          ""
+        ],
+        [
+          "silk_over_copper|69513209|141160333|1c545ac9-790d-427b-947a-89343bedb615|f5ac741a-5a63-4e76-ab8d-bcba0c524fa5",
+          ""
+        ],
+        [
+          "silk_over_copper|69513209|193500469|22073e0a-4732-4363-a380-f0ba456e057c|5d0f7e8b-0bb5-4584-a3f4-26e910ef8fd9",
+          ""
+        ],
+        [
+          "silk_over_copper|69513209|36480061|6a9f99ca-d9f6-43d9-86c4-151250828fdc|882fb5a5-c445-4f22-b496-4c146b5ca431",
+          ""
+        ],
+        [
+          "silk_over_copper|69513209|88820197|7a598ce9-e39f-47b0-949c-2c4b7cb1752a|7f584394-8787-493f-ab7e-0b9fde627348",
+          ""
+        ],
+        [
+          "silk_over_copper|73486542|141160333|f556a42a-16e3-4378-af9b-abcfac524be3|e7586235-72ed-448f-abdb-797e8f69ca4e",
+          ""
+        ],
+        [
+          "silk_over_copper|73486542|193500469|27866178-cb7d-4bf6-bdd6-675f083d16f2|75af2370-f3a6-4c76-ac58-1beb7ff564d5",
+          ""
+        ],
+        [
+          "silk_over_copper|73486542|36480061|0eb3c7b9-2a81-42ef-83db-687bb16ab3a6|a83ccadb-9ae2-4912-925e-d03289a09a10",
+          ""
+        ],
+        [
+          "silk_over_copper|73486542|88820197|dcfc140a-e693-4833-b99f-67913e0eefa3|70add689-f043-4691-9d54-63e4d444be97",
+          ""
+        ],
+        [
+          "unconnected_items|117038271|108700197|F.Cu|4|17fea873-bcd0-4003-a5c3-634a24af7aa5|589e9199-d640-4383-8934-cc48d07daccd",
+          ""
+        ],
+        [
+          "unconnected_items|117038271|161040333|F.Cu|4|b3c1676e-2432-4b23-bf04-20dd7b2f48d4|5bc58795-568d-49d8-9ded-1682024abaa1",
+          ""
+        ],
+        [
+          "unconnected_items|117038271|213380469|F.Cu|4|abd8bb1d-b5b5-4bc3-a123-1ae9ad219473|17df1ca7-cb80-4e9a-a776-525239feb1fe",
+          ""
+        ],
+        [
+          "unconnected_items|117038271|56360061|F.Cu|4|1af8d2d7-d557-4a5a-90b1-5e60007583dc|37bc2608-37b5-41fa-bb7e-fdd8231ac26d",
+          ""
+        ],
+        [
+          "unconnected_items|171700000|108700197|F.Cu|4|96e60410-dad1-4dfb-afac-d2d1f8532ef3|24d75f6f-6705-48b6-9888-f3d291c1c573",
+          ""
+        ],
+        [
+          "unconnected_items|171700000|161040333|F.Cu|4|6bf7b21d-53b9-434e-b6ed-8d2e2f1012bf|34df574c-65e4-41e2-bc92-2540cc7ef300",
+          ""
+        ],
+        [
+          "unconnected_items|171700000|213380469|F.Cu|4|bd10247b-5144-4d7e-8178-c0bd2b6b09a9|19b2ba05-6558-45d0-91a6-810aec96d415",
+          ""
+        ],
+        [
+          "unconnected_items|171700000|56360061|F.Cu|4|3f954383-d18a-403d-9406-30b3ec8093e4|494cd083-a918-4164-bea0-5c15309e9802",
+          ""
+        ],
+        [
+          "unconnected_items|226361729|108700197|F.Cu|4|4e3bd48c-2ad5-4759-b154-411f951bea90|2e29eb8d-b39a-442d-8aff-08af54f11f37",
+          ""
+        ],
+        [
+          "unconnected_items|226361729|161040333|F.Cu|4|d2d9d385-34b1-4467-8400-cae3cd28c0b6|9442b7e0-1a43-40d7-9759-8a48bc6cf41a",
+          ""
+        ],
+        [
+          "unconnected_items|226361729|213380469|F.Cu|4|b94e378a-a1c8-4329-8f32-7fe09d9b8063|337135c3-941b-47e2-b860-7ce807a07824",
+          ""
+        ],
+        [
+          "unconnected_items|226361729|56360061|F.Cu|4|65abd217-94a4-4513-9c92-004c0482ee77|6a7d91cc-047d-4d72-83c8-4adcd177b1b5",
+          ""
+        ],
+        [
+          "unconnected_items|62376542|108700197|F.Cu|4|e40665d8-a74d-404b-a9bf-93e8c11f3800|45c223a9-9338-43b6-abc1-5b4a6f0ff91e",
+          ""
+        ],
+        [
+          "unconnected_items|62376542|161040333|F.Cu|4|4c7fe8bb-e951-4ff3-8dfa-917437cd9997|8950a3d4-050d-49c3-a664-0251e2407e2e",
+          ""
+        ],
+        [
+          "unconnected_items|62376542|213380469|F.Cu|4|7c2b718f-4685-462e-a1b6-749641c0f439|15d573f3-0512-46be-a408-473cad9cd5da",
+          ""
+        ],
+        [
+          "unconnected_items|62376542|56360061|F.Cu|4|adae1a9b-36bf-4d7c-bb6c-efd1767b55cf|0ab58250-0210-4741-a3c1-25882bf1ea34",
+          ""
+        ],
+        [
+          "via_dangling|108283271|108045197|d1c9cab2-6e24-4f8b-aa83-477fc2100460|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|108283271|160385333|9a24740b-60c6-4c79-a9e6-002ac05c49d8|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|108283271|212725469|8e421965-5ab2-48c2-9bf5-8b6e3524c9a6|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|108283271|55705061|4502f4d4-07a9-4267-b21e-3df266878fe9|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|162945000|108045197|1e6c0c26-782b-4461-a6bf-00246577eb73|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|162945000|160385333|bff0eb0f-e833-4c30-b01e-15a1db1870da|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|162945000|212725469|1ee2e7dd-e66a-43d4-a9e1-e98cee4cc703|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|162945000|55705061|1b156faf-3fe6-43a0-a941-6433c3b3ddb6|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|217606729|108045197|decb8ed1-4782-4b21-8496-19831ffb7774|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|217606729|160385333|d98c731c-426c-40ad-aaa1-ac03c913b845|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|217606729|212725469|513f46e4-969a-498c-ae9e-96ce99687ac2|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|217606729|55705061|05971b48-10bb-41f9-93c3-8304397c6800|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|53621542|108045197|08321f58-5e87-4b38-8d07-c47c68121c84|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|53621542|160385333|227afb7e-c68b-4006-8657-66a1a6842e94|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|53621542|212725469|e1b36f40-c631-4cbb-ab64-8f1c5bfde4ed|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "via_dangling|53621542|55705061|377bdbdd-c86e-4f4b-80a9-0f7f5369a32b|00000000-0000-0000-0000-000000000000",
+          ""
+        ]
+      ],
+      "meta": {
+        "version": 2
+      },
+      "rule_severities": {
+        "annular_width": "error",
+        "clearance": "error",
+        "connection_width": "warning",
+        "copper_edge_clearance": "error",
+        "copper_sliver": "warning",
+        "courtyards_overlap": "error",
+        "creepage": "error",
+        "diff_pair_gap_out_of_range": "error",
+        "diff_pair_uncoupled_length_too_long": "error",
+        "drill_out_of_range": "error",
+        "duplicate_footprints": "warning",
+        "extra_footprint": "warning",
+        "footprint": "error",
+        "footprint_filters_mismatch": "ignore",
+        "footprint_symbol_field_mismatch": "warning",
+        "footprint_symbol_mismatch": "warning",
+        "footprint_type_mismatch": "ignore",
+        "hole_clearance": "error",
+        "hole_to_hole": "warning",
+        "holes_co_located": "warning",
+        "invalid_outline": "error",
+        "isolated_copper": "warning",
+        "item_on_disabled_layer": "error",
+        "items_not_allowed": "error",
+        "length_out_of_range": "error",
+        "lib_footprint_issues": "warning",
+        "lib_footprint_mismatch": "warning",
+        "malformed_courtyard": "error",
+        "microvia_drill_out_of_range": "error",
+        "mirrored_text_on_front_layer": "warning",
+        "missing_courtyard": "ignore",
+        "missing_footprint": "warning",
+        "missing_tuning_profile": "warning",
+        "net_conflict": "warning",
+        "nonmirrored_text_on_back_layer": "warning",
+        "npth_inside_courtyard": "error",
+        "padstack": "warning",
+        "pth_inside_courtyard": "error",
+        "shorting_items": "error",
+        "silk_edge_clearance": "warning",
+        "silk_over_copper": "warning",
+        "silk_overlap": "warning",
+        "skew_out_of_range": "error",
+        "solder_mask_bridge": "error",
+        "starved_thermal": "error",
+        "text_height": "warning",
+        "text_on_edge_cuts": "error",
+        "text_thickness": "warning",
+        "through_hole_pad_without_hole": "error",
+        "too_many_vias": "error",
+        "track_angle": "error",
+        "track_dangling": "warning",
+        "track_not_centered_on_via": "ignore",
+        "track_on_post_machined_layer": "error",
+        "track_segment_length": "error",
+        "track_width": "error",
+        "tracks_crossing": "error",
+        "tuning_profile_track_geometries": "ignore",
+        "unconnected_items": "error",
+        "unresolved_variable": "error",
+        "via_dangling": "warning",
+        "zones_intersect": "error"
+      },
+      "rules": {
+        "max_error": 0.005,
+        "min_clearance": 0.0,
+        "min_connection": 0.0,
+        "min_copper_edge_clearance": 0.5,
+        "min_groove_width": 0.0,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.25,
+        "min_microvia_diameter": 0.2,
+        "min_microvia_drill": 0.1,
+        "min_resolved_spokes": 2,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.8,
+        "min_text_thickness": 0.08,
+        "min_through_hole_diameter": 0.3,
+        "min_track_width": 0.2,
+        "min_via_annular_width": 0.1,
+        "min_via_diameter": 0.5,
+        "solder_mask_to_copper_clearance": 0.0,
+        "use_height_for_length_calcs": true
+      },
+      "teardrop_options": [
+        {
+          "td_onpthpad": true,
+          "td_onroundshapesonly": false,
+          "td_onsmdpad": true,
+          "td_ontrackend": false,
+          "td_onvia": true
+        }
+      ],
+      "teardrop_parameters": [
+        {
+          "td_allow_use_two_tracks": true,
+          "td_curve_segcount": 0,
+          "td_height_ratio": 1.0,
+          "td_length_ratio": 0.5,
+          "td_maxheight": 2.0,
+          "td_maxlen": 1.0,
+          "td_on_pad_in_zone": false,
+          "td_target_name": "td_round_shape",
+          "td_width_to_size_filter_ratio": 0.9
+        },
+        {
+          "td_allow_use_two_tracks": true,
+          "td_curve_segcount": 0,
+          "td_height_ratio": 1.0,
+          "td_length_ratio": 0.5,
+          "td_maxheight": 2.0,
+          "td_maxlen": 1.0,
+          "td_on_pad_in_zone": false,
+          "td_target_name": "td_rect_shape",
+          "td_width_to_size_filter_ratio": 0.9
+        },
+        {
+          "td_allow_use_two_tracks": true,
+          "td_curve_segcount": 0,
+          "td_height_ratio": 1.0,
+          "td_length_ratio": 0.5,
+          "td_maxheight": 2.0,
+          "td_maxlen": 1.0,
+          "td_on_pad_in_zone": false,
+          "td_target_name": "td_track_end",
+          "td_width_to_size_filter_ratio": 0.9
+        }
+      ],
+      "track_widths": [
+        0.0,
+        0.2,
+        0.25
+      ],
+      "tuning_pattern_settings": {
+        "diff_pair_defaults": {
+          "corner_radius_percentage": 80,
+          "corner_style": 1,
+          "max_amplitude": 1.0,
+          "min_amplitude": 0.2,
+          "single_sided": false,
+          "spacing": 1.0
+        },
+        "diff_pair_skew_defaults": {
+          "corner_radius_percentage": 80,
+          "corner_style": 1,
+          "max_amplitude": 1.0,
+          "min_amplitude": 0.2,
+          "single_sided": false,
+          "spacing": 0.6
+        },
+        "single_track_defaults": {
+          "corner_radius_percentage": 80,
+          "corner_style": 1,
+          "max_amplitude": 1.0,
+          "min_amplitude": 0.2,
+          "single_sided": false,
+          "spacing": 0.6
+        }
+      },
+      "via_dimensions": [
+        {
+          "diameter": 0.0,
+          "drill": 0.0
+        },
+        {
+          "diameter": 0.6,
+          "drill": 0.3
+        },
+        {
+          "diameter": 0.6,
+          "drill": 0.3
+        }
+      ],
+      "zones_allow_external_fillets": false
+    },
+    "ipc2581": {
+      "bom_rev": "",
+      "dist": "",
+      "distpn": "",
+      "internal_id": "",
+      "mfg": "",
+      "mpn": "",
+      "sch_revision": ""
+    },
+    "layer_pairs": [],
+    "layer_presets": [],
+    "viewports": []
+  },
+  "boards": [],
+  "component_class_settings": {
+    "assignments": [],
+    "meta": {
+      "version": 0
+    },
+    "sheet_component_classes": {
+      "enabled": false
+    }
+  },
+  "cvpcb": {
+    "equivalence_files": []
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "Heart PCB Panel Rev3.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_0-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_1-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_10-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_11-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_12-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_13-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_14-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_15-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_2-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_3-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_4-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_5-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_6-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_7-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_8-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Board_9-Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      }
+    ],
+    "meta": {
+      "version": 5
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-E"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-UART_TX"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-B"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-CP_C"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-PB0"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-C"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-CP_D"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-CP_E"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-D"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-A"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-+3V0"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-UPDI"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-CP_B"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-GND"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-CP_A"
+      },
+      {
+        "netclass": "Board_0-Default",
+        "pattern": "Board_0-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-CP_A"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-CP_E"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-B"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-CP_D"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-D"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-CP_B"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-CP_C"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-+3V0"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-PB0"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-UART_TX"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-E"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-GND"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-A"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-UPDI"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-C"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_1-Default",
+        "pattern": "Board_1-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-UART_TX"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-+3V0"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-CP_A"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-B"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-GND"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-CP_D"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-E"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-PB0"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-CP_E"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-A"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-C"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-UPDI"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-CP_B"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-CP_C"
+      },
+      {
+        "netclass": "Board_2-Default",
+        "pattern": "Board_2-D"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-CP_D"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-CP_C"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-E"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-CP_E"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-C"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-UART_TX"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-A"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-CP_A"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-B"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-UPDI"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-+3V0"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-GND"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-D"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-CP_B"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-PB0"
+      },
+      {
+        "netclass": "Board_3-Default",
+        "pattern": "Board_3-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-CP_B"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-UPDI"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-UART_TX"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-E"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-D"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-CP_C"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-CP_D"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-GND"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-B"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-PB0"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-+3V0"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-CP_A"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-C"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-CP_E"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-A"
+      },
+      {
+        "netclass": "Board_4-Default",
+        "pattern": "Board_4-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-+3V0"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-C"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-B"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-CP_C"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-A"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-UPDI"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-CP_B"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-CP_D"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-UART_TX"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-D"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-PB0"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-CP_A"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-GND"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-E"
+      },
+      {
+        "netclass": "Board_5-Default",
+        "pattern": "Board_5-CP_E"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-GND"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-CP_A"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-C"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-CP_E"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-B"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-CP_B"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-E"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-PB0"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-A"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-+3V0"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-UPDI"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-UART_TX"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-CP_C"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-D"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_6-Default",
+        "pattern": "Board_6-CP_D"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-CP_A"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-CP_C"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-+3V0"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-CP_E"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-D"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-CP_B"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-PB0"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-E"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-B"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-GND"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-UPDI"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-A"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-C"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-CP_D"
+      },
+      {
+        "netclass": "Board_7-Default",
+        "pattern": "Board_7-UART_TX"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-GND"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-CP_C"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-C"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-CP_D"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-CP_B"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-E"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-D"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-PB0"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-+3V0"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-CP_A"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-A"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-B"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-UART_TX"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-UPDI"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_8-Default",
+        "pattern": "Board_8-CP_E"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-CP_C"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-CP_D"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-UPDI"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-E"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-CP_E"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-D"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-C"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-UART_TX"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-GND"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-A"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-PB0"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-CP_B"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-B"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-CP_A"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_9-Default",
+        "pattern": "Board_9-+3V0"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-CP_B"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-CP_C"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-A"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-CP_D"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-PB0"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-UART_TX"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-CP_E"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-UPDI"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-CP_A"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-B"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-+3V0"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-D"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-E"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-C"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_10-Default",
+        "pattern": "Board_10-GND"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-CP_B"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-CP_D"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-E"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-PB0"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-GND"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-CP_E"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-D"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-UPDI"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-UART_TX"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-C"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-+3V0"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-CP_C"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-CP_A"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-A"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-B"
+      },
+      {
+        "netclass": "Board_11-Default",
+        "pattern": "Board_11-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-D"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-E"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-CP_D"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-CP_A"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-CP_E"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-+3V0"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-UPDI"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-C"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-B"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-A"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-PB0"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-CP_B"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-CP_C"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-GND"
+      },
+      {
+        "netclass": "Board_12-Default",
+        "pattern": "Board_12-UART_TX"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-GND"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-CP_C"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-B"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-UART_TX"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-E"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-CP_D"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-CP_A"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-+3V0"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-CP_E"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-C"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-UPDI"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-A"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-CP_B"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-D"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_13-Default",
+        "pattern": "Board_13-PB0"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-C"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-UPDI"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-B"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-E"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-+3V0"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-CP_D"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-UART_TX"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-CP_A"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-A"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-GND"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-CP_C"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-PB0"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-CP_E"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-D"
+      },
+      {
+        "netclass": "Board_14-Default",
+        "pattern": "Board_14-CP_B"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-D"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-UPDI"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-UART_TX"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-unconnected-(U1-PA4-Pad2)"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-B"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-CP_B"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-A"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-CP_A"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-CP_C"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-unconnected-(U1-PA5-Pad3)"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-GND"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-PB0"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-unconnected-(U1-PB1-Pad8)"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-+3V0"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-E"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-unconnected-(U1-PB3-Pad6)"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-CP_E"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-C"
+      },
+      {
+        "netclass": "Board_15-Default",
+        "pattern": "Board_15-CP_D"
+      }
+    ]
+  },
+  "pcbnew": {
+    "last_paths": {
+      "idf": "",
+      "netlist": "",
+      "plot": "",
+      "specctra_dsn": "",
+      "vrml": ""
+    },
+    "page_layout_descr_file": ""
+  },
+  "schematic": {
+    "bus_aliases": {},
+    "legacy_lib_dir": "",
+    "legacy_lib_list": [],
+    "top_level_sheets": [
+      {
+        "filename": "Heart PCB Panel Rev3.kicad_sch",
+        "name": "Heart PCB Panel Rev3",
+        "uuid": "00000000-0000-0000-0000-000000000000"
+      }
+    ]
+  },
+  "sheets": [],
+  "text_variables": {},
+  "tuning_profiles": {
+    "meta": {
+      "version": 0
+    },
+    "tuning_profiles_impedance_geometric": []
+  }
+}
